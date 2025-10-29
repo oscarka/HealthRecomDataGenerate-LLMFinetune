@@ -1,0 +1,129 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 环境变量
+.env
+.env.local
+.env.backup
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 临时文件
+*.tmp
+*.bak
+.DS_Store
+.git.backup/
+
+# ============================================
+# 数据生成模块 (data_generation/)
+# ============================================
+
+# 数据文件（生成的数据不需要提交，但保留训练数据）
+# 忽略所有JSON文件，然后明确保留训练数据
+data_generation/data/*.json
+data_generation/data/step*/*.json
+!data_generation/data/training_data.json  # 训练数据需要保留
+# symptoms.txt不在JSON模式中，不需要特别处理
+
+# 导出文件
+data_generation/exports/*
+!data_generation/exports/.gitkeep
+
+# 日志文件
+data_generation/logs/*.log
+*.log
+
+# ============================================
+# 模型训练模块 (model_training/)
+# ============================================
+
+# 大型模型文件（应上传到HuggingFace，不适合Git）
+*.gguf
+model_training/*.gguf
+model_training/health_advisor_qwen3_4b.gguf
+
+# 模型适配器和checkpoints（大文件）
+model_training/health_advisor_model_qwen3_4b/
+model_training/health_advisor_model/
+model_training/health_advisor_model_4b/
+
+# 训练输出checkpoint（大文件）
+model_training/outputs/
+model_training/outputs_4b/checkpoint-50/
+model_training/outputs_4b/checkpoint-100/
+model_training/outputs_4b/checkpoint-150/
+# 只保留checkpoint-200作为参考
+
+# 合并后的模型（大文件）
+model_training/merged_health_advisor_qwen3_4b_ollama/
+model_training/merged_health_advisor_4b/
+
+# 无法使用的旧脚本（引用不存在的文件/目录）
+model_training/chat_with_model.py  # 引用不存在的merged_health_advisor_4b
+model_training/test_merged_model.py  # 引用不存在的merged_health_advisor_qwen3_4b_ollama
+
+# 旧版训练脚本
+model_training/train_qwen3_4b.py
+
+# 注意：以下脚本正在使用，不要忽略：
+# - model_training/monitor_training.py (训练监控)
+# - model_training/test_gguf_model.py (GGUF测试)
+# - model_training/train_qwen3_4b_standard.py (当前训练脚本)
+# - data_generation/parallel_generation_runner.py (并行生成)
+# - data_generation/refined_generation_runner.py (细化生成)
+
+# ============================================
+# Ollama相关（本地运行时生成）
+# ============================================
+
+# Ollama模型存储（Git LFS相关，不应提交）
+blobs/
+manifests/
+
+# ============================================
+# 项目根目录
+# ============================================
+
+# 旧的配置文件（已移动到data_generation/）
+ENV_TEMPLATE.txt
+CONFIG_API_KEY.txt
+
+# 旧的Modelfile（已在model_training/下）
+Modelfile.health-advisor
+Modelfile.health-advisor-4b
+
+# 前端构建文件
+node_modules/
+*.map
+
+# 检查报告（临时文件）
+清理后检查报告.md
+未使用文件清单.md
+完整文件检查报告.md

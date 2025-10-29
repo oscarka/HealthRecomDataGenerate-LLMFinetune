@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康推荐数据生成系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .status-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .status-card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .status-badge.idle { background: #e9ecef; color: #6c757d; }
+        .status-badge.running { background: #fff3cd; color: #856404; }
+        .status-badge.completed { background: #d4edda; color: #155724; }
+        .status-badge.failed { background: #f8d7da; color: #721c24; }
+        
+        .steps {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .step {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            transition: all 0.3s;
+        }
+        
+        .step:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+        
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .step-name {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .step-status {
+            font-size: 12px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .controls {
+            margin-top: 20px;
+        }
+        
+        .controls button {
+            margin-right: 10px;
+        }
+        
+        .logs {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+        
+        .log-line {
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 健康推荐数据生成系统</h1>
+            <p>基于 P3 + PRECEDE-PROCEED 理论的自动数据生成流水线</p>
+        </div>
+        
+        <div class="content">
+            <!-- 状态卡片 -->
+            <div class="status-card">
+                <h2>流水线状态</h2>
+                <div>
+                    <span class="status-badge idle" id="statusBadge">待启动</span>
+                    <span id="statusMessage" style="margin-left: 10px; color: #666;"></span>
+                </div>
+            </div>
+            
+            <!-- 步骤进度 -->
+            <div class="status-card">
+                <h2>处理步骤</h2>
+                <div class="steps" id="stepsContainer">
+                    <!-- 步骤将通过 JavaScript 动态添加 -->
+                </div>
+            </div>
+            
+            <!-- 统计信息 -->
+            <div class="stats" id="statsContainer">
+                <!-- 统计数据将通过 JavaScript 动态添加 -->
+            </div>
+            
+            <!-- 控制按钮 -->
+            <div class="controls">
+                <button class="btn" onclick="startPipeline()">启动流水线</button>
+                <button class="btn" onclick="refreshStatus()">刷新状态</button>
+                <button class="btn" onclick="showLogs()">查看日志</button>
+            </div>
+            
+            <!-- 当前任务 -->
+            <div class="status-card" id="currentTask">
+                <h2>当前任务</h2>
+                <div id="taskInfo">等待启动...</div>
+            </div>
+            
+            <!-- 处理进度 -->
+            <div class="status-card" id="processingStatus">
+                <h2>处理详情</h2>
+                <div id="processingInfo">
+                    <p>总症状数: <span id="totalSymptoms">0</span></p>
+                    <p>已完成: <span id="completedSymptoms">0</span></p>
+                    <p>进行中: <span id="processingSymptoms">0</span></p>
+                    <p>失败: <span id="failedSymptoms">0</span></p>
+                    <div class="progress-bar" style="margin-top: 10px;">
+                        <div class="progress-fill" id="overallProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 日志 -->
+            <div class="status-card">
+                <h2>实时日志</h2>
+                <div class="logs" id="logsContainer"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const steps = [
+            { num: 1, name: "症状标准化" },
+            { num: 2, name: "理论框架生成" },
+            { num: 3, name: "干预生成" },
+            { num: 4, name: "质量检查" },
+            { num: 5, name: "数据导出" }
+        ];
+        
+        async function loadStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const status = await response.json();
+                
+                updateUI(status);
+            } catch (error) {
+                console.error('加载状态失败:', error);
+            }
+        }
+        
+        function updateUI(status) {
+            // 更新状态徽章
+            const statusBadge = document.getElementById('statusBadge');
+            statusBadge.className = `status-badge ${status.status}`;
+            statusBadge.textContent = getStatusText(status.status);
+            
+            // 更新消息
+            document.getElementById('statusMessage').textContent = 
+                status.status === 'running' ? '处理中...' : 
+                status.status === 'completed' ? '已完成' : 
+                status.status === 'failed' ? '失败' : '';
+            
+            // 更新步骤
+            updateSteps(status);
+            
+            // 更新统计
+            updateStats(status.statistics);
+            
+            // 更新任务信息
+            updateTaskInfo(status);
+            
+            // 更新处理进度
+            updateProcessingInfo(status);
+        }
+        
+        function updateTaskInfo(status) {
+            const taskInfo = document.getElementById('taskInfo');
+            let info = '';
+            if (status.current_step > 0) {
+                const stepNames = {
+                    1: '症状标准化',
+                    2: '理论框架生成',
+                    3: '干预生成',
+                    4: '质量检查',
+                    5: '数据导出'
+                };
+                info = `正在进行: Step ${status.current_step} - ${stepNames[status.current_step]}`;
+                if (status.message) {
+                    info += `<br>${status.message}`;
+                }
+            } else if (status.message) {
+                info = status.message;
+            } else {
+                info = '等待启动...';
+            }
+            taskInfo.innerHTML = info;
+        }
+        
+        function updateProcessingInfo(status) {
+            const stats = status.statistics || {};
+            document.getElementById('totalSymptoms').textContent = stats.total_samples || 0;
+            document.getElementById('completedSymptoms').textContent = stats.passed_samples || 0;
+            document.getElementById('failedSymptoms').textContent = stats.failed_samples || 0;
+            
+            // 计算总进度
+            const total = stats.total_samples || 0;
+            const completed = stats.passed_samples || 0;
+            const progress = total > 0 ? (completed / total * 100) : 0;
+            document.getElementById('overallProgress').style.width = progress + '%';
+        }
+        
+        function showLogs() {
+            fetch('/api/logs')
+                .then(r => r.json())
+                .then(data => {
+                    const logs = data.logs || [];
+                    const logsContainer = document.getElementById('logsContainer');
+                    logsContainer.innerHTML = '';
+                    logs.slice(-20).forEach(log => {
+                        const div = document.createElement('div');
+                        div.className = 'log-line';
+                        div.textContent = log.trim();
+                        logsContainer.appendChild(div);
+                    });
+                })
+                .catch(e => console.error('获取日志失败:', e));
+        }
+        
+        function updateSteps(status) {
+            const container = document.getElementById('stepsContainer');
+            container.innerHTML = '';
+            
+            steps.forEach(step => {
+                const stepData = status.progress[`step_${step.num}`] || { status: 'pending' };
+                
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'step';
+                stepDiv.innerHTML = `
+                    <div class="step-header">
+                        <span class="step-name">${step.num}. ${step.name}</span>
+                        <span class="step-status status-badge ${stepData.status}">
+                            ${getStepStatusText(stepData.status)}
+                        </span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${getStepProgress(stepData.status)}%"></div>
+                    </div>
+                `;
+                
+                container.appendChild(stepDiv);
+            });
+        }
+        
+        function updateStats(stats) {
+            const container = document.getElementById('statsContainer');
+            container.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">总样本数</div>
+                    <div class="stat-value">${stats.total_samples || 0}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">通过检查</div>
+                    <div class="stat-value">${stats.passed_samples || 0}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">失败样本</div>
+                    <div class="stat-value">${stats.failed_samples || 0}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">平均质量分</div>
+                    <div class="stat-value">${(stats.avg_quality_score || 0).toFixed(2)}</div>
+                </div>
+            `;
+        }
+        
+        function getStatusText(status) {
+            const texts = {
+                'idle': '待启动',
+                'running': '运行中',
+                'completed': '已完成',
+                'failed': '失败'
+            };
+            return texts[status] || '未知';
+        }
+        
+        function getStepStatusText(status) {
+            const texts = {
+                'pending': '待处理',
+                'processing': '处理中',
+                'completed': '已完成',
+                'failed': '失败'
+            };
+            return texts[status] || '未知';
+        }
+        
+        function getStepProgress(status) {
+            const progress = {
+                'pending': 0,
+                'processing': 50,
+                'completed': 100,
+                'failed': 100
+            };
+            return progress[status] || 0;
+        }
+        
+        async function startPipeline() {
+            const btn = event.target;
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symptom_file: 'data/symptoms.txt' })
+                });
+                
+                const result = await response.json();
+                alert(result.message || '流水线已启动');
+            } catch (error) {
+                alert('启动失败: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                setTimeout(loadStatus, 1000);
+            }
+        }
+        
+        function refreshStatus() {
+            loadStatus();
+        }
+        
+        // 定时刷新（2秒一次，更频繁）
+        setInterval(loadStatus, 2000);
+        
+        // 定时刷新日志（如果有更新）
+        setInterval(() => {
+            if (document.getElementById('logsContainer').innerHTML.trim()) {
+                showLogs();
+            }
+        }, 5000);
+        
+        // 初始加载
+        loadStatus();
+    </script>
+</body>
+</html>
+

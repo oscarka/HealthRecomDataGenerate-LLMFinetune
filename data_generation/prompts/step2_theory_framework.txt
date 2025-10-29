@@ -1,0 +1,21 @@
+请基于 P3（Predisposing, Enabling, Reinforcing）与 PRECEDE-PROCEED 健康教育理论，
+对症状"{symptom}"进行结构化健康管理推理。
+
+要求：
+1. **possible_causes**：列举3-5项可直接导致该症状的行为或环境因素，必须为可观察、可改变的因素
+2. **p3_framework** 必须包含三个子字段：
+   - predisposing_factors（倾向性因素）：影响健康认知/态度/价值观的因素，至少2条
+   - enabling_factors（促成性因素）：影响健康行为的资源/技能/环境因素，至少2条
+   - reinforcing_factors（强化性因素）：影响行为持续性的反馈/激励因素，至少2条
+3. **proceed_framework** 必须包含：
+   - behavioral_assessment（行为评估）：可观察的不健康行为，至少2条
+   - environmental_assessment（环境评估）：物理/社会环境影响，至少2条
+   - policy_support（政策支持现状）：现有或缺失的制度保障，1条即可
+4. 所有因素必须与 possible_causes 存在逻辑关联
+5. 禁止出现中医、宗教、玄学内容
+6. 严格限制在亚健康范畴，禁止涉及器质性疾病
+
+输出格式：纯JSON，不要额外文字说明。
+
+请生成完整的JSON结构，包含 symptom、possible_causes、p3_framework、proceed_framework 字段。
+

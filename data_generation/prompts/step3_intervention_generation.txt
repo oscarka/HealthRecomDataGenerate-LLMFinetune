@@ -1,0 +1,27 @@
+根据以下完整分析，生成面向职场人群的个性化健康干预建议。
+
+症状：{symptom}
+可能原因：{possible_causes}
+P3框架分析：{p3_framework}
+PROCEED框架分析：{proceed_framework}
+
+要求：
+1. interventions字段分为 生活方式、心理、环境 三类，每类至少2-3条具体行动
+2. evaluation_metrics 字段包含至少3项可量化指标（如"HRV提升10%"、"睡眠时长增加至7小时"、"主观疲劳评分下降30%"）
+3. 所有干预建议必须能与p3_framework和proceed_framework形成明确的理论对应关系
+4. 禁止生成超出亚健康范畴的医疗性干预
+5. JSON格式输出
+
+输出结构：
+{{
+  "recommended_interventions": [
+    {{"type": "生活方式", "actions": [...]}},
+    {{"type": "心理", "actions": [...]}},
+    {{"type": "环境", "actions": [...]}}
+  ],
+  "evaluation_metrics": [...],
+  "theoretical_correspondence": "每条干预对应的理论来源说明"
+}}
+
+请生成完整的JSON结构。
+
